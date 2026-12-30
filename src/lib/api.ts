@@ -38,6 +38,8 @@ export class ApiError extends Error {
   }
 }
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
+
 async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -48,7 +50,9 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
     headers.Authorization = `Bearer ${authTokenMemory}`;
   }
 
-  const res = await fetch(url, {
+  const targetUrl = url.startsWith('http://') || url.startsWith('https://') ? url : `${API_BASE_URL}${url}`;
+
+  const res = await fetch(targetUrl, {
     ...options,
     headers,
   });

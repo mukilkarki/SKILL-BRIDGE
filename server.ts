@@ -9,7 +9,7 @@ import { createExpressApp } from './src/server/app.ts';
 async function startServer() {
   const db = getDb();
   const app = createExpressApp(db);
-  const port = 3000;
+  const port = Number(process.env.PORT) || 3000;
   const isProd = process.env.NODE_ENV === 'production';
 
   if (!isProd) {

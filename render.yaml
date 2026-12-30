@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: skill-bridge-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npx tsx server.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Optional: for persistent SQLite across restarts, upgrade plan to `starter`,
+      # uncomment the disk section below, and set NEXORA_DB_PATH=/var/data/nexora.db
+      # - key: NEXORA_DB_PATH
+      #   value: /var/data/nexora.db
+    # disk:
+    #   name: skill-bridge-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

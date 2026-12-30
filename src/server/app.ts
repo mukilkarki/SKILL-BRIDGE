@@ -148,6 +148,39 @@ export function createExpressApp(db: NexoraDatabase): express.Express {
   seedDatabase(db);
 
   const app = express();
+  app.set('trust proxy', 1);
+
+  const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  app.use((req, res, next) => {
+    const origin = req.headers.origin?.replace(/\/+$/, '');
+    if (origin && allowedOrigins.length > 0) {
+      const isAllowed = allowedOrigins.some((pattern) => {
+        if (pattern === '*') return true;
+        if (pattern === origin) return true;
+        if (pattern.startsWith('https://*.')) {
+          const suffix = pattern.slice('https://*'.length);
+          return origin.startsWith('https://') && origin.endsWith(suffix);
+        }
+        return false;
+      });
+      if (isAllowed) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      }
+    }
+    if (req.method === 'OPTIONS') {
+      res.sendStatus(204);
+      return;
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '1mb' }));
 
   const requireAuth = createAuthMiddleware(db);
